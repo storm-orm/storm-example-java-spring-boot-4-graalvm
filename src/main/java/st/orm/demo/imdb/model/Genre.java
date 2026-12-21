@@ -13,8 +13,4 @@ public record Genre(
         @PK Integer id,
         @UK String name
 ) implements Entity<Integer> {
-
-    public Genre(String name) {
-        this(0, name);
-    }
 }

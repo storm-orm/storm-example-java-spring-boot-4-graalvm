@@ -4,8 +4,10 @@ import java.time.Instant;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import st.orm.Ref;
 import st.orm.demo.imdb.model.Movie;
 import st.orm.demo.imdb.model.MovieView;
+import st.orm.demo.imdb.model.MovieView_;
 import st.orm.demo.imdb.model.Person;
 import st.orm.demo.imdb.model.Principal;
 import st.orm.demo.imdb.repository.MovieGenreRepository;
@@ -59,7 +61,7 @@ public class MovieService {
         if (movie == null) {
             return null;
         }
-        movieViewRepository.insert(new MovieView(movie, Instant.now()));
+        movieViewRepository.insert(MovieView_.builder().movie(Ref.of(movie)).viewedAt(Instant.now()).build());
 
         List<Principal> cast = principalRepository.findCast(movie);
         List<Person> castMembers = cast.stream().map(Principal::person).distinct().toList();

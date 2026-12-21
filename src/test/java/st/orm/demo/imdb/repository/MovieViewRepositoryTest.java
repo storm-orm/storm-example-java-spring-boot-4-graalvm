@@ -11,6 +11,7 @@ import st.orm.Ref;
 import st.orm.demo.imdb.TestSupport;
 import st.orm.demo.imdb.model.Movie;
 import st.orm.demo.imdb.model.MovieView;
+import st.orm.demo.imdb.model.MovieView_;
 import st.orm.template.ORMTemplate;
 import st.orm.test.CapturedSql.Operation;
 import st.orm.test.SqlCapture;
@@ -36,7 +37,7 @@ class MovieViewRepositoryTest {
         MovieViewRepository movieViewRepository = orm.repository(MovieViewRepository.class);
         capture.record(() ->
                 movieViewRepository.insert(
-                        new MovieView(0L, Ref.of(Movie.class, "tt0110912"), Instant.parse("2026-06-30T00:00:00Z"))));
+                        MovieView_.builder().movie(Ref.of(Movie.class, "tt0110912")).viewedAt(Instant.parse("2026-06-30T00:00:00Z")).build()));
         TestSupport.printStatements(capture, "recordView");
         // A single INSERT: no SELECT is needed to record the view.
         assertEquals(1, capture.count(Operation.INSERT));

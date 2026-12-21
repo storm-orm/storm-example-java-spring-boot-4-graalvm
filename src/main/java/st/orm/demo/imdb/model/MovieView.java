@@ -27,8 +27,4 @@ public record MovieView(
         @JsonDeserialize(using = InstantAsStringSerializer.Deserializer.class)
         Instant viewedAt
 ) implements Entity<Long> {
-
-    public MovieView(Movie movieEntity, Instant viewedAt) {
-        this(0L, Ref.of(movieEntity), viewedAt);
-    }
 }
