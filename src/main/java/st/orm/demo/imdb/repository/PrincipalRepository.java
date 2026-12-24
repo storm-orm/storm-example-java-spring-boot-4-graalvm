@@ -1,6 +1,7 @@
 package st.orm.demo.imdb.repository;
 
 import static st.orm.template.Templates.sql;
+import static st.orm.Operator.EQUALS;
 import static st.orm.Operator.IN;
 import static st.orm.Operator.NOT_EQUALS;
 
@@ -23,7 +24,7 @@ public interface PrincipalRepository extends EntityRepository<Principal, Princip
     /** The cast and crew of a movie in IMDB billing order. */
     default List<Principal> findCast(Movie movie) {
         return select()
-                .where(Principal_.movie, movie)
+                .where(Principal_.movie, EQUALS, movie)
                 .orderBy(Principal_.ordering)
                 .getResultList();
     }
@@ -36,7 +37,7 @@ public interface PrincipalRepository extends EntityRepository<Principal, Princip
     default List<FilmographyEntry> findFilmography(Person person) {
         return select(FilmographyEntry.class, sql("${Principal.class}, ${Movie.class}, ${Rating_.averageRating}"))
                 .innerJoin(Rating.class).on(Movie.class)
-                .where(Principal_.person, person)
+                .where(Principal_.person, EQUALS, person)
                 .orderByDescending(Rating_.averageRating)
                 .getResultList();
     }
@@ -45,7 +46,7 @@ public interface PrincipalRepository extends EntityRepository<Principal, Princip
     default PersonStatistics findStatistics(Person person) {
         return select(PersonStatistics.class, sql("COUNT(*), AVG(${Rating_.averageRating})"))
                 .innerJoin(Rating.class).on(Movie.class)
-                .where(Principal_.person, person)
+                .where(Principal_.person, EQUALS, person)
                 .getSingleResult();
     }
 

@@ -127,7 +127,7 @@ public interface MovieRepository extends EntityRepository<Movie, String> {
         return select()
                 .semiJoin(MovieGenre.class).on(Movie.class)
                 .innerJoin(Rating.class).on(Movie.class)
-                .where(MovieGenre_.genre, genre)
+                .where(MovieGenre_.genre, EQUALS, genre)
                 .narrow(Movie.class)
                 .scroll(scrollable);
     }

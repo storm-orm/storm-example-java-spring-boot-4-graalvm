@@ -1,5 +1,6 @@
 package st.orm.demo.imdb.repository;
 
+import static st.orm.Operator.EQUALS;
 import static st.orm.Operator.GREATER_THAN_OR_EQUAL;
 import static st.orm.Operator.IS_NOT_NULL;
 
@@ -43,7 +44,7 @@ public interface RatingRepository extends EntityRepository<Rating, Movie> {
                 .widen();
         if (genre != null) {
             query = query.semiJoin(MovieGenre.class).on(Movie.class)
-                    .where(MovieGenre_.genre, genre);
+                    .where(MovieGenre_.genre, EQUALS, genre);
         }
         query = switch (sortBy) {
             case RATING -> query.orderByDescending(Rating_.averageRating);

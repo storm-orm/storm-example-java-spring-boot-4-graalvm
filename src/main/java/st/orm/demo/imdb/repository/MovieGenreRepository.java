@@ -1,5 +1,6 @@
 package st.orm.demo.imdb.repository;
 
+import static st.orm.Operator.EQUALS;
 import static st.orm.template.Templates.sql;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public interface MovieGenreRepository extends EntityRepository<MovieGenre, Movie
     /** The genres of a single movie, for the movie detail page. */
     default List<Genre> findGenres(Movie movie) {
         return select(Genre.class)
-                .where(MovieGenre_.movie, movie)
+                .where(MovieGenre_.movie, EQUALS, movie)
                 .orderBy(MovieGenre_.genre.name)
                 .getResultList();
     }
