@@ -8,7 +8,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import st.orm.demo.imdb.TestSupport;
 import st.orm.demo.imdb.model.Genre;
+import st.orm.demo.imdb.model.Genre_;
 import st.orm.demo.imdb.model.Movie;
+import st.orm.demo.imdb.model.MovieGenre;
 import st.orm.template.ORMTemplate;
 import st.orm.test.CapturedSql.Operation;
 import st.orm.test.SqlCapture;
@@ -43,5 +45,22 @@ class MovieGenreRepositoryTest {
         assertEquals(3L, drama.movieCount());
         assertTrue(drama.averageRating().compareTo(new BigDecimal("9.0")) > 0
                 && drama.averageRating().compareTo(new BigDecimal("9.2")) < 0);
+    }
+
+    @Test
+    void writeSetInsertsAnUnsavedGenreBeforeItsLinks(ORMTemplate orm, SqlCapture capture) {
+        MovieGenreRepository movieGenreRepository = orm.repository(MovieGenreRepository.class);
+        MovieRepository movieRepository = orm.repository(MovieRepository.class);
+        Movie matrix = movieRepository.getById("tt0133093");
+        Movie pulpFiction = movieRepository.getById("tt0110912");
+        Genre noir = Genre_.builder().name("Film-Noir").build();
+        capture.clear();
+        // The importer writes its genres this way: no key yet, one instance shared by the links.
+        capture.record(() -> movieGenreRepository.writeSet()
+                .insert(List.of(new MovieGenre(matrix, noir), new MovieGenre(pulpFiction, noir))));
+        TestSupport.printStatements(capture, "writeSet");
+        assertEquals(2, capture.count(Operation.INSERT));
+        assertTrue(movieGenreRepository.findGenres(matrix).stream().map(Genre::name).toList().contains("Film-Noir"));
+        assertTrue(movieGenreRepository.findGenres(pulpFiction).stream().map(Genre::name).toList().contains("Film-Noir"));
     }
 }

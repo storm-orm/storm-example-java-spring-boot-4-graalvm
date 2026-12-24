@@ -3,6 +3,6 @@ package st.orm.demo.imdb.model;
 
 public record MovieGenrePk(
         String movieId,
-        int genreId
+        Integer genreId
 ) {
 }

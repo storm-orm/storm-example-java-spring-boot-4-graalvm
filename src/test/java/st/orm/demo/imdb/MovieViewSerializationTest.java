@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import st.orm.Ref;
 import st.orm.demo.imdb.model.Movie;
 import st.orm.demo.imdb.model.MovieView;
+import st.orm.demo.imdb.model.MovieView_;
 import st.orm.demo.imdb.repository.MovieRepository;
 import st.orm.demo.imdb.repository.MovieViewRepository;
 import st.orm.jackson.StormModule;
@@ -43,7 +44,7 @@ class MovieViewSerializationTest {
     void aViewWithALoadedRefSerializesTheEmbeddedMovieEntity(ORMTemplate orm) {
         MovieRepository movieRepository = orm.repository(MovieRepository.class);
         Movie theMatrix = movieRepository.getById("tt0133093");
-        MovieView view = new MovieView(42L, Ref.of(theMatrix), Instant.parse("2026-07-01T10:00:00Z"));
+        MovieView view = MovieView_.builder().movie(theMatrix).viewedAt(Instant.parse("2026-07-01T10:00:00Z")).build();
 
         String payload = objectMapper.writeValueAsString(view);
         assertTrue(payload.contains("\"@entity\""), () -> "Loaded ref embeds the entity: " + payload);
