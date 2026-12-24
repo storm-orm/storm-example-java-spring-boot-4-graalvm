@@ -44,7 +44,7 @@ class MovieViewSerializationTest {
     void aViewWithALoadedRefSerializesTheEmbeddedMovieEntity(ORMTemplate orm) {
         MovieRepository movieRepository = orm.repository(MovieRepository.class);
         Movie theMatrix = movieRepository.getById("tt0133093");
-        MovieView view = MovieView_.builder().movie(Ref.of(theMatrix)).viewedAt(Instant.parse("2026-07-01T10:00:00Z")).build();
+        MovieView view = MovieView_.builder().movie(theMatrix).viewedAt(Instant.parse("2026-07-01T10:00:00Z")).build();
 
         String payload = objectMapper.writeValueAsString(view);
         assertTrue(payload.contains("\"@entity\""), () -> "Loaded ref embeds the entity: " + payload);

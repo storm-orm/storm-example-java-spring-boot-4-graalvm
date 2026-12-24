@@ -8,6 +8,7 @@ import org.springframework.aot.hint.RuntimeHintsRegistrar;
 import org.springframework.aot.hint.TypeReference;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import st.orm.demo.imdb.repository.ProlificActor;
 
 /**
  * The application's own reachability metadata. Storm ships its native-image metadata with storm-core and
@@ -57,10 +58,13 @@ class ApplicationRuntimeHints implements RuntimeHintsRegistrar {
         }
 
         // View models and API models from the application packages. The repository package is not among them:
-        // Storm registers the result types it selects into.
+        // Storm registers the result types it selects into, which leaves ProlificActor, a shape the repository
+        // assembles itself.
         var scanner = new ClassPathScanningCandidateComponentProvider(false);
         scanner.addIncludeFilter((metadataReader, metadataReaderFactory) -> true);
-        for (String name : scan(scanner, List.of("model", "service", "serialization", "web"))) {
+        List<String> models = scan(scanner, List.of("model", "service", "serialization", "web"));
+        models.add(ProlificActor.class.getName());
+        for (String name : models) {
             hints.reflection().registerType(TypeReference.of(name),
                     MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
                     MemberCategory.INVOKE_PUBLIC_METHODS);
